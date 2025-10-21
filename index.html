@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lab 8.2 - IPC Communication Demo</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 30px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .demo-section {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+      }
+
+      .input-group {
+        margin: 15px 0;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+
+      .input-group input {
+        width: 100%;
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        box-sizing: border-box;
+      }
+
+      .button {
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid white;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 16px;
+        margin: 10px 5px;
+        transition: all 0.3s ease;
+      }
+
+      .button:hover {
+        background: white;
+        color: #667eea;
+        transform: translateY(-2px);
+      }
+
+      .result-box {
+        background: rgba(0, 0, 0, 0.25);
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        font-family: monospace;
+        white-space: pre-wrap;
+        max-height: 240px;
+        overflow-y: auto;
+      }
+
+      .loading {
+        color: #ffd700;
+        font-style: italic;
+      }
+
+      .success {
+        color: #90ee90;
+      }
+
+      .error {
+        color: #ff6b6b;
+      }
+
+      .fade {
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🔄 IPC Communication Demo</h1>
+        <p>การสื่อสารระหว่าง Main Process และ Renderer Process</p>
+      </div>
+
+      <!-- Demo 1 -->
+      <div class="demo-section">
+        <h3>📤 Demo 1: ส่งข้อความไป Main Process</h3>
+        <div class="input-group">
+          <label>ข้อความที่ต้องการส่ง:</label>
+          <input id="messageInput" type="text" value="Hello from Renderer!" />
+        </div>
+        <button class="button" onclick="sendMessage()">📤 ส่งข้อความ</button>
+        <button class="button" onclick="clearResult('messageResult')">🧹 เคลียร์</button>
+        <div class="result-box" id="messageResult">รอทดสอบการส่งข้อความ...</div>
+      </div>
+
+      <!-- Demo 2 -->
+      <div class="demo-section">
+        <h3>👋 Demo 2: ระบบทักทาย Agent</h3>
+        <div class="input-group">
+          <label>ชื่อ Agent:</label>
+          <input id="agentName" type="text" value="Agent001" />
+        </div>
+        <button class="button" onclick="sayHello()">👋 เข้าสู่ระบบ</button>
+        <button class="button" onclick="clearResult('helloResult')">🧹 เคลียร์</button>
+        <div class="result-box" id="helloResult">รอทดสอบระบบทักทาย...</div>
+      </div>
+
+      <!-- Demo 3 -->
+      <div class="demo-section">
+        <h3>📊 Demo 3: Agent Wallboard Functions</h3>
+        <button class="button" onclick="loadAgents()">📊 โหลดข้อมูล Agents</button>
+        <button class="button" onclick="showStatusSelector()">🔄 เปลี่ยนสถานะ</button>
+        <button class="button" onclick="clearResult('agentResult')">🧹 เคลียร์</button>
+
+        <div id="statusSelector" style="display: none; margin: 15px 0">
+          <select id="agentSelect" style="padding: 8px; margin-right: 10px">
+            <option value="">เลือก Agent</option>
+          </select>
+
+          <select id="statusSelect" style="padding: 8px; margin-right: 10px">
+            <option value="Available">Available</option>
+            <option value="Busy">Busy</option>
+            <option value="Break">Break</option>
+            <option value="Offline">Offline</option>
+          </select>
+
+          <button class="button" onclick="changeStatus()">✅ เปลี่ยน</button>
+        </div>
+
+        <div class="result-box" id="agentResult">กดปุ่ม "โหลดข้อมูล Agents" เพื่อเริ่มต้น</div>
+      </div>
+    </div>
+
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        console.log("📄 [RENDERER] HTML พร้อมใช้งาน");
+
+        if (!window.electronAPI) {
+          console.error("❌ [RENDERER] electronAPI ไม่พร้อมใช้งาน (ตรวจ preload.js)");
+          alert("electronAPI ไม่พร้อม ตรวจ preload.js");
+        }
+      });
+
+      function displayResult(id, data, type = "info") {
+        const el = document.getElementById(id);
+        const ts = new Date().toLocaleTimeString("th-TH");
+        let content = typeof data === "object" ? JSON.stringify(data, null, 2) : data;
+        el.innerHTML = `[${ts}] ${content}`;
+        el.className = `result-box fade ${type}`;
+      }
+
+      function clearResult(id) {
+        const el = document.getElementById(id);
+        el.innerHTML = "เคลียร์แล้ว...";
+        el.className = "result-box fade";
+      }
+
+      async function sendMessage() {
+        const msg = document.getElementById("messageInput").value;
+        if (!msg.trim()) return displayResult("messageResult", "กรุณาใส่ข้อความ", "error");
+
+        try {
+          displayResult("messageResult", "📤 กำลังส่งข้อความ...", "loading");
+          const res = await window.electronAPI.sendMessage(msg);
+          displayResult("messageResult", res, "success");
+        } catch (err) {
+          displayResult("messageResult", `Error: ${err.message}`, "error");
+        }
+      }
+
+      async function sayHello() {
+        const name = document.getElementById("agentName").value;
+        if (!name.trim()) return displayResult("helloResult", "กรุณาใส่ชื่อ", "error");
+
+        try {
+          displayResult("helloResult", "👋 กำลังเข้าสู่ระบบ...", "loading");
+          const res = await window.electronAPI.sayHello(name);
+          const text = `🎉 เข้าสู่ระบบสำเร็จ!
+👤 ${res.name}
+💬 ${res.greeting}
+⏰ ${res.time}
+👥 ออนไลน์ ${res.agentCount} คน`;
+          displayResult("helloResult", text, "success");
+        } catch (err) {
+          displayResult("helloResult", `Error: ${err.message}`, "error");
+        }
+      }
+
+      // Demo 3
+      let agentsData = null;
+
+      async function loadAgents() {
+        try {
+          displayResult("agentResult", "📊 กำลังโหลดข้อมูล...", "loading");
+          const res = await window.electronAPI.getAgents();
+          if (!res.success) throw new Error(res.error);
+          agentsData = res.data;
+          updateAgentSelector(res.data.agents);
+          displayAgentData(res.data);
+        } catch (err) {
+          displayResult("agentResult", `Error: ${err.message}`, "error");
+        }
+      }
+
+      function displayAgentData(data) {
+        const emoji = { Available: "🟢", Busy: "🔴", Break: "🟡", Offline: "⚫" };
+        const agents = data.agents
+          .map(
+            (a) =>
+              `${emoji[a.status] || "❓"} ${a.name} (${a.id})
+📞 Ext: ${a.extension} | 🏢 ${a.department}
+📊 Calls: ${a.totalCalls} | ⏱️ Avg: ${a.avgCallTime}s`
+          )
+          .join("\n\n");
+
+        const s = data.statistics;
+        const text = `
+📊 AGENT WALLBOARD
+=====================
+👥 ทั้งหมด: ${s.totalAgents} คน
+🟢 Available: ${s.availableAgents}
+🔴 Busy: ${s.busyAgents}
+🟡 Break: ${s.onBreakAgents}
+📞 Calls Today: ${s.totalCallsToday}
+⏰ Avg Wait: ${s.avgWaitTime}s
+
+${agents}
+⏰ Updated: ${new Date().toLocaleString("th-TH")}`;
+        displayResult("agentResult", text, "success");
+      }
+
+      function updateAgentSelector(list) {
+        const select = document.getElementById("agentSelect");
+        select.innerHTML = '<option value="">เลือก Agent</option>';
+        list.forEach((a) => {
+          const opt = document.createElement("option");
+          opt.value = a.id;
+          opt.textContent = `${a.name} (${a.status})`;
+          select.appendChild(opt);
+        });
+      }
+
+      function showStatusSelector() {
+        if (!agentsData) return displayResult("agentResult", "กรุณาโหลดข้อมูลก่อน", "error");
+        const el = document.getElementById("statusSelector");
+        el.style.display = el.style.display === "none" ? "block" : "none";
+      }
+
+      async function changeStatus() {
+        const id = document.getElementById("agentSelect").value;
+        const status = document.getElementById("statusSelect").value;
+        if (!id || !status) return displayResult("agentResult", "เลือก Agent และ Status", "error");
+
+        try {
+          displayResult("agentResult", `🔄 เปลี่ยนสถานะ ${id} → ${status}...`, "loading");
+          const res = await window.electronAPI.changeAgentStatus(id, status);
+          if (!res.success) throw new Error(res.error);
+          displayResult(
+            "agentResult",
+            `✅ เปลี่ยนสถานะสำเร็จ!
+👤 ${res.agent.name} (${res.agent.id})
+🔄 ${res.agent.status}
+⏰ ${new Date(res.agent.lastStatusChange).toLocaleString("th-TH")}`,
+            "success"
+          );
+          setTimeout(loadAgents, 2000);
+        } catch (err) {
+          displayResult("agentResult", `Error: ${err.message}`, "error");
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -124,7 +124,9 @@
           <input id="messageInput" type="text" value="Hello from Renderer!" />
         </div>
         <button class="button" onclick="sendMessage()">📤 ส่งข้อความ</button>
-        <button class="button" onclick="clearResult('messageResult')">🧹 เคลียร์</button>
+        <button class="button" onclick="clearResult('messageResult')">
+          🧹 เคลียร์
+        </button>
         <div class="result-box" id="messageResult">รอทดสอบการส่งข้อความ...</div>
       </div>
 
@@ -136,16 +138,24 @@
           <input id="agentName" type="text" value="Agent001" />
         </div>
         <button class="button" onclick="sayHello()">👋 เข้าสู่ระบบ</button>
-        <button class="button" onclick="clearResult('helloResult')">🧹 เคลียร์</button>
+        <button class="button" onclick="clearResult('helloResult')">
+          🧹 เคลียร์
+        </button>
         <div class="result-box" id="helloResult">รอทดสอบระบบทักทาย...</div>
       </div>
 
       <!-- Demo 3 -->
       <div class="demo-section">
         <h3>📊 Demo 3: Agent Wallboard Functions</h3>
-        <button class="button" onclick="loadAgents()">📊 โหลดข้อมูล Agents</button>
-        <button class="button" onclick="showStatusSelector()">🔄 เปลี่ยนสถานะ</button>
-        <button class="button" onclick="clearResult('agentResult')">🧹 เคลียร์</button>
+        <button class="button" onclick="loadAgents()">
+          📊 โหลดข้อมูล Agents
+        </button>
+        <button class="button" onclick="showStatusSelector()">
+          🔄 เปลี่ยนสถานะ
+        </button>
+        <button class="button" onclick="clearResult('agentResult')">
+          🧹 เคลียร์
+        </button>
 
         <div id="statusSelector" style="display: none; margin: 15px 0">
           <select id="agentSelect" style="padding: 8px; margin-right: 10px">
@@ -162,8 +172,35 @@
           <button class="button" onclick="changeStatus()">✅ เปลี่ยน</button>
         </div>
 
-        <div class="result-box" id="agentResult">กดปุ่ม "โหลดข้อมูล Agents" เพื่อเริ่มต้น</div>
+        <div class="result-box" id="agentResult">
+          กดปุ่ม "โหลดข้อมูล Agents" เพื่อเริ่มต้น
+        </div>
       </div>
+    </div>
+    <!-- ===== LOGIN SECTION ===== -->
+    <div id="loginSection" class="demo-section">
+      <h2>🔐 Agent Login</h2>
+      <div class="input-group">
+        <label>Agent ID:</label>
+        <input type="text" id="loginId" placeholder="เช่น A001" />
+      </div>
+      <div class="input-group">
+        <label>Password:</label>
+        <input type="password" id="loginPassword" placeholder="รหัสผ่าน" />
+      </div>
+      <button class="button" onclick="login()">เข้าสู่ระบบ</button>
+      <div id="loginResult" class="result-box"></div>
+    </div>
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <div id="dashboardSection" class="demo-section" style="display: none">
+      <h2>📊 Agent Dashboard</h2>
+      <p id="welcomeText"></p>
+      <button class="button" onclick="loadMyData()">📥 โหลดข้อมูลของฉัน</button>
+      <button class="button" onclick="showStatusChange()">
+        🔄 เปลี่ยนสถานะ
+      </button>
+      <div id="dashboardResult" class="result-box"></div>
     </div>
 
     <script>
@@ -171,7 +208,9 @@
         console.log("📄 [RENDERER] HTML พร้อมใช้งาน");
 
         if (!window.electronAPI) {
-          console.error("❌ [RENDERER] electronAPI ไม่พร้อมใช้งาน (ตรวจ preload.js)");
+          console.error(
+            "❌ [RENDERER] electronAPI ไม่พร้อมใช้งาน (ตรวจ preload.js)"
+          );
           alert("electronAPI ไม่พร้อม ตรวจ preload.js");
         }
       });
@@ -179,7 +218,8 @@
       function displayResult(id, data, type = "info") {
         const el = document.getElementById(id);
         const ts = new Date().toLocaleTimeString("th-TH");
-        let content = typeof data === "object" ? JSON.stringify(data, null, 2) : data;
+        let content =
+          typeof data === "object" ? JSON.stringify(data, null, 2) : data;
         el.innerHTML = `[${ts}] ${content}`;
         el.className = `result-box fade ${type}`;
       }
@@ -192,7 +232,8 @@
 
       async function sendMessage() {
         const msg = document.getElementById("messageInput").value;
-        if (!msg.trim()) return displayResult("messageResult", "กรุณาใส่ข้อความ", "error");
+        if (!msg.trim())
+          return displayResult("messageResult", "กรุณาใส่ข้อความ", "error");
 
         try {
           displayResult("messageResult", "📤 กำลังส่งข้อความ...", "loading");
@@ -205,7 +246,8 @@
 
       async function sayHello() {
         const name = document.getElementById("agentName").value;
-        if (!name.trim()) return displayResult("helloResult", "กรุณาใส่ชื่อ", "error");
+        if (!name.trim())
+          return displayResult("helloResult", "กรุณาใส่ชื่อ", "error");
 
         try {
           displayResult("helloResult", "👋 กำลังเข้าสู่ระบบ...", "loading");
@@ -238,7 +280,12 @@
       }
 
       function displayAgentData(data) {
-        const emoji = { Available: "🟢", Busy: "🔴", Break: "🟡", Offline: "⚫" };
+        const emoji = {
+          Available: "🟢",
+          Busy: "🔴",
+          Break: "🟡",
+          Offline: "⚫",
+        };
         const agents = data.agents
           .map(
             (a) =>
@@ -276,7 +323,8 @@ ${agents}
       }
 
       function showStatusSelector() {
-        if (!agentsData) return displayResult("agentResult", "กรุณาโหลดข้อมูลก่อน", "error");
+        if (!agentsData)
+          return displayResult("agentResult", "กรุณาโหลดข้อมูลก่อน", "error");
         const el = document.getElementById("statusSelector");
         el.style.display = el.style.display === "none" ? "block" : "none";
       }
@@ -284,10 +332,19 @@ ${agents}
       async function changeStatus() {
         const id = document.getElementById("agentSelect").value;
         const status = document.getElementById("statusSelect").value;
-        if (!id || !status) return displayResult("agentResult", "เลือก Agent และ Status", "error");
+        if (!id || !status)
+          return displayResult(
+            "agentResult",
+            "เลือก Agent และ Status",
+            "error"
+          );
 
         try {
-          displayResult("agentResult", `🔄 เปลี่ยนสถานะ ${id} → ${status}...`, "loading");
+          displayResult(
+            "agentResult",
+            `🔄 เปลี่ยนสถานะ ${id} → ${status}...`,
+            "loading"
+          );
           const res = await window.electronAPI.changeAgentStatus(id, status);
           if (!res.success) throw new Error(res.error);
           displayResult(
@@ -303,6 +360,113 @@ ${agents}
           displayResult("agentResult", `Error: ${err.message}`, "error");
         }
       }
+      // ===== LOGIN FUNCTIONS =====
+      let currentAgent = null;
+
+      async function login() {
+        const id = document.getElementById("loginId").value.trim();
+        const password = document.getElementById("loginPassword").value.trim();
+
+        if (!id || !password) {
+          displayResult(
+            "loginResult",
+            "กรุณากรอก Agent ID และ Password",
+            "error"
+          );
+          return;
+        }
+
+        displayResult("loginResult", "🔄 กำลังตรวจสอบ...", "loading");
+
+        const result = await window.electronAPI.login(id, password);
+        if (result.success) {
+          currentAgent = result.agent;
+          document.getElementById("loginSection").style.display = "none";
+          document.getElementById("dashboardSection").style.display = "block";
+          document.getElementById(
+            "welcomeText"
+          ).textContent = `👋 ยินดีต้อนรับ ${currentAgent.name} (${currentAgent.id})`;
+        } else {
+          displayResult("loginResult", result.error, "error");
+        }
+      }
+
+      async function loadMyData() {
+        if (!currentAgent) return;
+        const response = await window.electronAPI.getMyData(currentAgent.id);
+        if (response.success) {
+          displayResult("dashboardResult", response.data, "success");
+        } else {
+          displayResult("dashboardResult", response.error, "error");
+        }
+      }
+
+      async function showStatusChange() {
+        if (!currentAgent) {
+          alert("⚠️ กรุณาเข้าสู่ระบบก่อนเปลี่ยนสถานะ");
+          return;
+        }
+
+        const newStatus = prompt(
+          "เปลี่ยนสถานะเป็น (Available, Busy, Break, Offline):",
+          currentAgent.status || "Available"
+        );
+        if (!newStatus) return;
+
+        try {
+          displayResult(
+            "dashboardResult",
+            `🔄 กำลังเปลี่ยนสถานะเป็น ${newStatus}...`,
+            "loading"
+          );
+
+          // เรียก IPC เพื่อเปลี่ยนสถานะใน main process
+          const res = await window.electronAPI.changeAgentStatus(
+            currentAgent.id,
+            newStatus
+          );
+
+          if (!res || !res.success) {
+            throw new Error(res?.error || "ไม่สามารถเปลี่ยนสถานะได้");
+          }
+
+          // ✅ อัปเดตสถานะในตัวแปร currentAgent
+          currentAgent.status = res.agent.status;
+          currentAgent.lastStatusChange = res.agent.lastStatusChange;
+
+          // ✅ แสดงข้อความสำเร็จพร้อมข้อมูลใหม่
+          displayResult(
+            "dashboardResult",
+            `✅ เปลี่ยนสถานะสำเร็จ!
+👤 ${res.agent.name} (${res.agent.id})
+🔄 ${res.agent.status}
+⏰ ${new Date(res.agent.lastStatusChange).toLocaleString("th-TH")}`,
+            "success"
+          );
+
+          // ✅ รีโหลดข้อมูลส่วนตัวให้ตรงกับสถานะใหม่
+          setTimeout(loadMyData, 1000);
+        } catch (err) {
+          console.error("❌ เปลี่ยนสถานะล้มเหลว:", err);
+          displayResult(
+            "dashboardResult",
+            `❌ เปลี่ยนสถานะล้มเหลว: ${err.message}`,
+            "error"
+          );
+        }
+      }
+
+      // แจ้งเตือนเมื่อมี Agent อื่นเปลี่ยนสถานะ (จาก main process)
+      window.electronAPI.onAgentStatusChange((_event, data) => {
+        if (currentAgent && data.agentId === currentAgent.id) {
+          // ถ้าเป็น agent ตัวเอง — ไม่ต้อง alert แต่รีโหลดข้อมูลอัตโนมัติแทน
+          loadMyData();
+        } else {
+          alert(
+            `🔔 Agent ${data.agentId} เปลี่ยนสถานะเป็น ${data.newStatus}\nเวลา: ${data.time}`
+          );
+        }
+      });
     </script>
   </body>
 </html>

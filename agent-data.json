@@ -3,40 +3,46 @@
     {
       "id": "AG001",
       "name": "Alice Johnson",
-      "status": "Offline",
+      "password": "1234",
+      "status": "Break",
       "extension": "1001",
       "department": "Sales",
       "loginTime": "2024-01-15T08:00:00Z",
       "totalCalls": 15,
       "avgCallTime": 245,
-      "lastStatusChange": "2025-10-21T12:53:42.538Z"
+      "lastStatusChange": "2025-10-21T13:05:12.336Z"
     },
     {
       "id": "AG002",
       "name": "Bob Smith",
+      "password": "1234",
       "status": "Busy",
       "extension": "1002",
       "department": "Support",
       "loginTime": "2024-01-15T08:30:00Z",
       "totalCalls": 8,
-      "avgCallTime": 312
+      "avgCallTime": 312,
+      "lastStatusChange": "2025-10-21T12:53:42.538Z"
     },
     {
       "id": "AG003",
       "name": "Carol Lee",
+      "password": "1234",
       "status": "Break",
       "extension": "1003",
       "department": "Sales",
       "loginTime": "2024-01-15T09:00:00Z",
       "totalCalls": 12,
-      "avgCallTime": 198
+      "avgCallTime": 198,
+      "lastStatusChange": "2025-10-21T12:53:42.538Z"
     }
   ],
   "statistics": {
     "totalAgents": 3,
-    "availableAgents": 1,
+    "availableAgents": 0,
     "busyAgents": 1,
     "onBreakAgents": 1,
+    "offlineAgents": 1,
     "totalCallsToday": 35,
     "avgWaitTime": 45
   }
